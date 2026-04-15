@@ -1,0 +1,90 @@
+-- KAANPRO AUTO-FARM HUB | BİREBİR AYNI MANTIK
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local VU = game:GetService("VirtualUser")
+
+-- AYARLAR (Senin verdiğin değerler)
+getgenv().AutoFarm = false
+local SellPos = Vector3.new(-95, 6, 59)
+local DigPos = Vector3.new(-63, 6, 92)
+local KazmaSuresi = 100 -- 100 saniye kazış
+local SatisSuresi = 10  -- 10 saniye bekleme
+local TiklamaHizi = 0.5 -- 0.5 saniye tıklama hızı
+
+-- UI TASARIMI
+local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 250, 0, 150)
+Main.Position = UDim2.new(0.5, -125, 0.5, -75)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+Main.Active = true
+Main.Draggable = true
+
+local Corner = Instance.new("UICorner", Main)
+local Stroke = Instance.new("UIStroke", Main)
+Stroke.Color = Color3.fromRGB(0, 170, 255)
+Stroke.Thickness = 2
+
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "KAANPRO HUB V4"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+
+local ToggleBtn = Instance.new("TextButton", Main)
+ToggleBtn.Size = UDim2.new(0, 200, 0, 50)
+ToggleBtn.Position = UDim2.new(0.5, -100, 0.5, -10)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+ToggleBtn.Text = "AUTO-FARM: KAPALI"
+ToggleBtn.TextColor3 = Color3.new(1, 1, 1)
+ToggleBtn.Font = Enum.Font.Gotham
+ToggleBtn.TextSize = 14
+Instance.new("UICorner", ToggleBtn)
+
+-- FARM DÖNGÜSÜ (Birebir senin scriptin mantığı)
+task.spawn(function()
+    while true do
+        task.wait(0.5)
+        if getgenv().AutoFarm then
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            
+            if hrp then
+                -- 1. KAZMAYA GİT VE KAZ
+                print("Kazmaya gidiliyor...")
+                hrp.CFrame = CFrame.new(DigPos)
+                task.wait(1)
+                
+                local startTime = tick()
+                while tick() - startTime < KazmaSuresi and getgenv().AutoFarm do
+                    -- Senin Tıklama Komutların
+                    VU:CaptureController()
+                    VU:Button1Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+                    task.wait(TiklamaHizi)
+                    VU:Button1Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+                end
+                
+                -- 2. SATIŞA GİT VE BEKLE
+                if getgenv().AutoFarm then
+                    print("Satışa gidiliyor...")
+                    hrp.CFrame = CFrame.new(SellPos)
+                    task.wait(SatisSuresi)
+                end
+            end
+        end
+    end
+end)
+
+-- Buton Fonksiyonu
+ToggleBtn.MouseButton1Click:Connect(function()
+    getgenv().AutoFarm = not getgenv().AutoFarm
+    if getgenv().AutoFarm then
+        ToggleBtn.Text = "AUTO-FARM: ÇALIŞIYOR"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 200)
+    else
+        ToggleBtn.Text = "AUTO-FARM: KAPALI"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+    end
+end)
